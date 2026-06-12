@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">PRTG Connection Settings (Read-Only)</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">This information is loaded from the <code>.env</code> file. Do not hardcode credentials in source code.</p>
+                <table class="table table-bordered">
+                    <tbody>
+                        <tr>
+                            <th>PRTG Host</th>
+                            <td><code>{{ config.prtg_host }}</code></td>
+                        </tr>
+                        <tr>
+                            <th>Username</th>
+                            <td><code>{{ config.prtg_username }}</code></td>
+                        </tr>
+                        <tr>
+                            <th>Verify SSL</th>
+                            <td>
+                                {% if config.verify_ssl %}
+                                <span class="badge bg-success">True</span>
+                                {% else %}
+                                <span class="badge bg-warning text-dark">False</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>File Retention</th>
+                            <td>{{ config.retention_minutes }} minutes before cleanup</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

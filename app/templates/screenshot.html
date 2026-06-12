@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Daily Screenshot Card -->
+    <div class="col-md-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-day"></i> Daily Screenshots</h5>
+            </div>
+            <div class="card-body d-flex flex-column">
+                <p class="text-muted mb-4">
+                    Takes a live overview screenshot (<code>device.htm</code>) for all 14 target devices at once. The date will automatically be set to today.
+                </p>
+                <div class="mt-auto">
+                    <button type="button" class="btn btn-primary w-100" id="btnSubmitDaily">
+                        Start Daily Automation
+                    </button>
+                    <div id="jobStatusDaily" class="mt-3 text-center text-muted"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Screenshot Card -->
+    <div class="col-md-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-month"></i> Monthly Screenshots</h5>
+            </div>
+            <div class="card-body">
+                <form id="screenshotFormMonthly">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Target Device</label>
+                            <select class="form-select" id="deviceMonthly" required>
+                                <option value="paloalto">PaloAlto Firewall</option>
+                                <option value="checkpoint">Checkpoint Firewall</option>
+                                <option value="corerouter">Core Router</option>
+                                <option value="coreswitch">Core Switch</option>
+                                <option value="switchtor">All Switch ToR</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Period (Month)</label>
+                            <input type="month" class="form-control" id="periodMonthly" required>
+                        </div>
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn btn-success" id="btnSubmitMonthly">
+                                Start Monthly Automation
+                            </button>
+                            <span id="jobStatusMonthly" class="ms-3 text-muted"></span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function submitJob(device, period, btnId, statusId) {
+    const btn = document.getElementById(btnId);
+    const statusTxt = document.getElementById(statusId);
+    
+    btn.disabled = true;
+    statusTxt.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Submitting job...';
+    
+    try {
+        const res = await fetch(`/api/screenshot/start?device_key=${device}&period=${period}`, { method: 'POST' });
+        const data = await res.json();
+        
+        if (res.ok) {
+            statusTxt.innerHTML = `<span class="text-success"><i class="bi bi-check-circle"></i> Job Queued! ID: ${data.id}. <a href="/history">View History</a></span>`;
+        } else {
+            statusTxt.innerHTML = `<span class="text-danger"><i class="bi bi-x-circle"></i> Error: ${data.detail || 'Failed'}</span>`;
+        }
+    } catch(err) {
+        statusTxt.innerHTML = `<span class="text-danger"><i class="bi bi-x-circle"></i> Connection Error</span>`;
+    }
+    btn.disabled = false;
+}
+
+// Daily Logic
+document.getElementById('btnSubmitDaily').addEventListener('click', () => {
+    // Get today's date in YYYY-MM-DD
+    const today = new Date().toISOString().split('T')[0];
+    submitJob('all_daily', today, 'btnSubmitDaily', 'jobStatusDaily');
+});
+
+// Monthly Logic
+document.getElementById('screenshotFormMonthly').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const device = document.getElementById('deviceMonthly').value;
+    const period = document.getElementById('periodMonthly').value;
+    submitJob(device, period, 'btnSubmitMonthly', 'jobStatusMonthly');
+});
+</script>
+{% endblock %}

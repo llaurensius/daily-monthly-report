@@ -1,0 +1,44 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv
+venv/
+ENV/
+env/
+
+# Env file
+.env
+
+# Database
+*.db
+*.sqlite3
+*.db-shm
+*.db-wal
+
+# Downloads and temp files
+downloads/*
+!downloads/.gitkeep
+screenshots/*
+!screenshots/.gitkeep
+output/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs and Data Exports
+*.log
+*.xlsx
+*.csv
+
+# Playwright Debug
+playwright_debug.png
+login_failed_debug.png
+
+# IDEs
+.vscode/
+.idea/

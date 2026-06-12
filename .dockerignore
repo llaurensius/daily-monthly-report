@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+downloads/
+screenshots/
+app/db/data/
+sqlite.db
+.env
+tests/
+playwright_debug.png
+login_failed_debug.png

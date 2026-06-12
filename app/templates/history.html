@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Job History</h5>
+        <div>
+            <button class="btn btn-sm btn-outline-danger me-2" onclick="clearHistory()"><i class="bi bi-trash"></i> Clear All History</button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="loadJobs()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Target Device</th>
+                        <th>Status</th>
+                        <th>Action/Error</th>
+                    </tr>
+                </thead>
+                <tbody id="jobList">
+                    <tr><td colspan="5" class="text-center text-muted">Loading jobs...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadJobs() {
+    const list = document.getElementById('jobList');
+    try {
+        const res = await fetch('/api/jobs');
+        const jobs = await res.json();
+        
+        if (jobs.length === 0) {
+            list.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No jobs found.</td></tr>';
+            return;
+        }
+        
+        list.innerHTML = jobs.map(job => {
+            const date = new Date(job.requested_at).toLocaleString();
+            let badge = 'bg-secondary';
+            if (job.status === 'running') badge = 'bg-primary';
+            if (job.status === 'success') badge = 'bg-success';
+            if (job.status === 'failed') badge = 'bg-danger';
+            
+            let action = '-';
+            if (job.status === 'success' && job.output_filename) {
+                action = `<a href="/api/screenshot/download?job_id=${job.id}" class="btn btn-sm btn-success"><i class="bi bi-download"></i> Download ZIP</a>`;
+            } else if (job.status === 'failed') {
+                action = `<span class="text-danger small">${job.error_message || 'Unknown error'}</span>`;
+            } else if (job.status === 'running') {
+                action = `<div class="spinner-border spinner-border-sm text-primary" role="status"></div> ${job.error_message || 'Running...'}`;
+            }
+            
+            return `
+                <tr>
+                    <td>${date}</td>
+                    <td>${job.type.toUpperCase()}</td>
+                    <td>${job.target_device}</td>
+                    <td><span class="badge ${badge}">${job.status}</span></td>
+                    <td>${action}</td>
+                </tr>
+            `;
+        }).join('');
+    } catch(err) {
+        list.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Failed to load history.</td></tr>';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadJobs);
+// Auto-refresh every 5 seconds if we are on this page
+setInterval(loadJobs, 5000);
+
+async function clearHistory() {
+    if (confirm("Are you sure you want to delete ALL job history and output files? This action cannot be undone.")) {
+        try {
+            const res = await fetch('/api/jobs/clear', { method: 'DELETE' });
+            if (res.ok) {
+                alert("History cleared successfully!");
+                loadJobs();
+            } else {
+                const data = await res.json();
+                alert("Error clearing history: " + data.detail);
+            }
+        } catch(err) {
+            alert("Connection error.");
+        }
+    }
+}
+</script>
+{% endblock %}

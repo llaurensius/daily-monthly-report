@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title">Screenshot Tools</h5>
+                <p class="card-text">Generate Playwright screenshots of your PRTG devices.</p>
+                <a href="/screenshot" class="btn btn-light btn-sm">Go to Screenshot</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 bg-success text-white">
+            <div class="card-body">
+                <h5 class="card-title">Daily Reports</h5>
+                <p class="card-text">View PRTG sensor history aggregated per hour.</p>
+                <a href="/report/daily" class="btn btn-light btn-sm">Go to Daily Report</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 bg-info text-white">
+            <div class="card-body">
+                <h5 class="card-title">Monthly Reports</h5>
+                <p class="card-text">View PRTG sensor history aggregated per day.</p>
+                <a href="/report/monthly" class="btn btn-light btn-sm">Go to Monthly Report</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

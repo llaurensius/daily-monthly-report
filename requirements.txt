@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+jinja2
+beautifulsoup4
+requests
+playwright==1.44.0
+aiofiles
+python-dotenv
+sqlalchemy
+pydantic-settings
+pyyaml
+httpx
+pytest
+pytest-asyncio
+pytest-mock
+pytest-httpx
